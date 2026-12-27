@@ -1,160 +1,1153 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<title>Quittungen Startgebühr – 4er Druck (A4 Querformat)</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Arial, sans-serif; background: #f3f4f6; color: #111; }
-  .toolbar { background: #1e3a8a; color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
-  .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
-  .field input, .field textarea { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; }
-  .btn { background: #22c55e; color: #fff; border: none; padding: 9px 16px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px; }
-  .btn:hover { background: #16a34a; }
-  .btn-print { background: #fff; color: #1e3a8a; }
-  .btn-print:hover { background: #e2e8f0; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planung Hallenturniere 2026/2027</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for Matrix Table */
+        .matrix-scroll::-webkit-scrollbar {
+            height: 10px;
+            width: 10px;
+        }
+        .matrix-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 6px;
+        }
+        .matrix-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 6px;
+        }
+        .matrix-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
 
-  .pages { padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
-  .page {
-    width: 297mm; height: 210mm; background: #fff;
-    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
-    border: 1px solid #94a3b8; page-break-after: always;
-  }
-  .receipt {
-    padding: 9mm 10mm; display: flex; flex-direction: column; justify-content: space-between;
-    border-right: 1px dashed #64748b; border-bottom: 1px dashed #64748b; position: relative;
-  }
-  .receipt:nth-child(2n) { border-right: none; }
-  .receipt:nth-child(n+3) { border-bottom: none; }
-
-  .r-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .r-title { color: #0066cc; font-size: 24px; font-weight: bold; }
-  .r-amount-box { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #0066cc; }
-  .r-num { background: #e8f0fe; border-bottom: 1px solid #93c5fd; padding: 4px 10px; font-size: 16px; font-weight: bold; color: #000; min-width: 58px; text-align: right; }
-  .r-num.cent { min-width: 34px; text-align: center; }
-
-  .r-sub-tax { display: flex; justify-content: flex-end; gap: 22px; font-size: 10px; color: #0066cc; border-bottom: 1px solid #bfdbfe; padding-bottom: 4px; margin-bottom: 6px; }
-  .r-words-row { background: #e8f0fe; padding: 5px 8px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #93c5fd; }
-  .r-words { font-weight: bold; font-size: 13px; color: #000; }
-  .r-label { font-size: 9.5px; color: #0066cc; margin-top: 2px; }
-  .r-line { border-bottom: 1px solid #93c5fd; padding: 7px 2px 3px; font-size: 13px; color: #000; min-height: 28px; }
-  .r-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
-  .r-sign { border-top: 1px solid #93c5fd; padding-top: 3px; font-size: 10px; color: #0066cc; }
-
-  @page { size: A4 landscape; margin: 0; }
-  @media print {
-    body { background: #fff; }
-    .toolbar { display: none; }
-    .pages { padding: 0; gap: 0; }
-    .page { border: none; margin: 0; }
-  }
-</style>
+        /* Print Styles for clean PDF/Paper output */
+        @media print {
+            @page {
+                size: landscape;
+                margin: 8mm;
+            }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .matrix-wrapper {
+                overflow: visible !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            table.matrix-table {
+                width: 100% !important;
+                font-size: 9px !important;
+                border-collapse: collapse !important;
+            }
+            table.matrix-table th,
+            table.matrix-table td {
+                padding: 3px 4px !important;
+                border: 1px solid #94a3b8 !important;
+            }
+            .print-header {
+                display: flex !important;
+                justify-content: space-between;
+                align-items: baseline;
+                margin-bottom: 8px;
+                border-bottom: 2px solid #0f172a;
+                padding-bottom: 4px;
+            }
+        }
+    </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
-<div class="toolbar">
-  <div class="field">
-    <label>Betrag (€)</label>
-    <input id="betrag" type="text" value="40,00" style="width:80px">
-  </div>
-  <div class="field">
-    <label>Betrag in Worten</label>
-    <input id="worte" type="text" value="- vierzig -" style="width:120px">
-  </div>
-  <div class="field">
-    <label>Verwendungszweck</label>
-    <input id="zweck" type="text" value="Startgebühr Dietmar-Gölzer-Fan-Turnier des FSV Ronneburg" style="width:310px">
-  </div>
-  <div class="field">
-    <label>Empfänger</label>
-    <input id="empfaenger" type="text" value="FSV Ronneburg e.V." style="width:160px">
-  </div>
-  <div class="field">
-    <label>Ort, Datum</label>
-    <input id="ortDatum" type="text" value="Ronneburg, 02.01.2027" style="width:160px">
-  </div>
-  <div class="field" style="flex:1; min-width:260px;">
-    <label>Mannschaften (eine pro Zeile)</label>
-    <textarea id="teams" rows="3">Clan der Haldenländer 2.0 (Zahlungseingang am 01.12.2026)
-No Mercy (Zahlungseingang am 10.12.2026)
-Team 112 (Zahlungseingang am 14.12.2026)
-De Holzgeschnitzten (Zahlungseingang am 15.12.2026)
-Elster-Borussen (Zahlungseingang am 15.12.2026)
-Makkabuden (Zahlungseingang am 22.12.2026)
-SR KFA Ostthüringen</textarea>
-  </div>
-  <button class="btn" onclick="render()">Aktualisieren</button>
-  <button class="btn btn-print" onclick="window.print()">Drucken (A4 Quer)</button>
-</div>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
 
-<div class="pages" id="pages"></div>
+    <!-- Print-only Header -->
+    <div class="hidden print-header px-2">
+        <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Planung Hallenturniere 2026/2027</h1>
+        <span class="text-xs font-semibold text-slate-600" id="print-stand-date">Stand: 21.12.2026</span>
+    </div>
 
-<script>
-function esc(s) {
-  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+    <!-- Main App Header -->
+    <header class="bg-white border-b border-slate-200 lg:sticky top-0 z-30 no-print shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Title & Stand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">Planung Hallenturniere 2026/2027</h1>
+                        <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                            <span id="stand-badge" class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                                Stand: 21.12.2026
+                            </span>
+                            <span class="text-xs text-slate-400">• Automatisch lokal gespeichert</span>
+                        </div>
+                    </div>
+                </div>
 
-function render() {
-  const rawBetrag = document.getElementById('betrag').value.trim().replace('.', ',');
-  const [euro = '0', cent = '00'] = rawBetrag.split(',');
-  const worte = document.getElementById('worte').value.trim();
-  const zweck = document.getElementById('zweck').value.trim();
-  const empfaenger = document.getElementById('empfaenger').value.trim();
-  const ortDatum = document.getElementById('ortDatum').value.trim();
-  const teams = document.getElementById('teams').value.split('\n').map(t => t.trim()).filter(Boolean);
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openTournamentModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 active:scale-[0.98] transition shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        Neues Turnier
+                    </button>
 
-  const container = document.getElementById('pages');
-  container.innerHTML = '';
+                    <div class="h-6 w-px bg-slate-200 mx-1 hidden sm:block"></div>
 
-  for (let i = 0; i < teams.length; i += 4) {
-    const page = document.createElement('div');
-    page.className = 'page';
-    const chunk = teams.slice(i, i + 4);
+                    <button onclick="exportJSON()" title="Backup als JSON herunterladen" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition">
+                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span class="hidden sm:inline">JSON Export</span>
+                    </button>
 
-    for (let j = 0; j < 4; j++) {
-      const box = document.createElement('div');
-      box.className = 'receipt';
-      if (chunk[j]) {
-        box.innerHTML = `
-          <div>
-            <div class="r-top">
-              <div class="r-title">Quittung</div>
-              <div class="r-amount-box">
-                <span>Euro</span><span class="r-num">${esc(euro)}</span>
-                <span>Cent</span><span class="r-num cent">${esc(cent.padEnd(2, '0'))}</span>
-              </div>
+                    <label title="JSON Backup importieren" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition cursor-pointer">
+                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span>Import</span>
+                        <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                    </label>
+
+                    <button onclick="exportCSV()" title="Als CSV für Excel exportieren" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <span class="hidden sm:inline">CSV</span>
+                    </button>
+
+                    <button onclick="printOverview()" title="Gesamtübersicht drucken oder als PDF speichern" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        <span class="hidden sm:inline">Drucken / PDF</span>
+                    </button>
+                </div>
             </div>
-            <div class="r-sub-tax">
-              <span>inkl.</span><span>% MwSt</span><span>MwSt.-Betrag:</span><span>Euro</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Statistics Dashboard -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print" id="stats-dashboard">
+            <!-- Filled by JS -->
+        </section>
+
+        <!-- View Switcher & Legend / Filters -->
+        <section class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-3 rounded-xl border border-slate-200 shadow-sm no-print">
+            <!-- Tabs -->
+            <div class="inline-flex p-1 bg-slate-100 rounded-lg self-start">
+                <button id="tab-matrix" onclick="switchView('matrix')" class="px-4 py-1.5 rounded-md text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm">
+                    Gesamtübersicht (Matrix)
+                </button>
+                <button id="tab-cards" onclick="switchView('cards')" class="px-4 py-1.5 rounded-md text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    Karten & Details
+                </button>
             </div>
-            <div class="r-words-row">
-              <span class="r-words">${esc(worte)}</span>
-              <span class="r-label" style="margin:0;text-align:right">Cent<br>wie oben</span>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Heimteam / Verein</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Startgebühr überwiesen</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>Zusage, offen</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>Rückinfo ausstehend</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span><span class="line-through text-slate-500">Absage</span></span>
             </div>
-            <div class="r-label">Euro in Worten</div>
-            <div class="r-line">${esc(chunk[j])}</div>
-            <div class="r-label">Zahlung von</div>
-            <div class="r-line">${esc(zweck)}</div>
-            <div class="r-label">Verwendungszweck</div>
-            <div class="r-line">${esc(empfaenger)}</div>
-            <div class="r-label">dankend erhalten.</div>
-          </div>
-          <div class="r-bottom">
-            <div>
-              <div style="font-size:12px;margin-bottom:3px">${esc(ortDatum)}</div>
-              <div class="r-sign">Ort, Datum</div>
+        </section>
+
+        <!-- Search & Filter bar (visible in cards view) -->
+        <section id="cards-toolbar" class="hidden flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between no-print">
+            <div class="relative flex-1 max-w-md">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="search-input" oninput="renderApp()" placeholder="Turnier, Übungsleiter oder Mannschaft suchen..." class="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
             </div>
-            <div style="display:flex;flex-direction:column;justify-content:flex-end">
-              <div class="r-sign">Unterschrift Empfänger</div>
+            <div class="flex items-center gap-2">
+                <label class="text-xs font-medium text-slate-500">Filter:</label>
+                <select id="status-filter" onchange="renderApp()" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="all">Alle Turniere</option>
+                    <option value="open_fees">Mit offenen Startgebühren</option>
+                    <option value="pending_teams">Mit ausstehenden Rückinfos</option>
+                    <option value="complete">Alle Gebühren bezahlt</option>
+                </select>
             </div>
-          </div>`;
-      }
-      page.appendChild(box);
-    }
-    container.appendChild(page);
-  }
-}
-render();
-</script>
+        </section>
+
+        <!-- VIEW 1: Matrix View -->
+        <section id="view-matrix" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden matrix-wrapper">
+            <div class="overflow-x-auto matrix-scroll">
+                <table class="w-full text-center border-collapse matrix-table text-sm" id="matrix-table">
+                    <!-- Rendered via JS -->
+                </table>
+            </div>
+        </section>
+
+        <!-- VIEW 2: Cards View -->
+        <section id="view-cards" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 no-print">
+            <!-- Rendered via JS -->
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-8 py-4 no-print">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>Hallenturnier-Planungstool • LocalStorage-Persistenz (GitHub Pages ready)</span>
+        </div>
+    </footer>
+
+    <!-- MODAL: Tournament Create/Edit -->
+    <div id="tournament-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h2 id="tournament-modal-title" class="text-lg font-bold text-slate-900">Neues Turnier anlegen</h2>
+                <button onclick="closeTournamentModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="tournament-form" onsubmit="saveTournament(event)" class="p-6 overflow-y-auto space-y-4">
+                <input type="hidden" id="t-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Altersklasse / Turniername *</label>
+                        <input type="text" id="t-name" required placeholder="z.B. B-Junioren" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Datum * <span id="t-weekday-preview" class="text-blue-600 font-normal normal-case ml-1"></span></label>
+                        <input type="date" id="t-date" required oninput="updateWeekdayPreview()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Beginn *</label>
+                            <input type="time" id="t-start" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Ende *</label>
+                            <input type="time" id="t-end" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Übungsleiter (ÜL) <span class="font-normal text-slate-400 normal-case">(mehrere mit Komma trennen)</span></label>
+                        <input type="text" id="t-coaches" placeholder="z.B. Max Muster, Erika Beispiel" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Spielmodus</label>
+                        <input type="text" id="t-mode" placeholder="z.B. 2Gr.+4xHF+Platzierg." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Spielstärke</label>
+                        <input type="text" id="t-strength" placeholder="z.B. 1:4" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Spielzeit (Min.)</label>
+                        <input type="number" id="t-duration" min="1" placeholder="10" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Startgebühr (€)</label>
+                        <input type="number" id="t-fee" step="0.5" min="0" placeholder="40" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Max. Mannschaften</label>
+                        <input type="number" id="t-max-teams" min="2" max="24" placeholder="8" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Turniersponsor</label>
+                        <input type="text" id="t-sponsor" placeholder="Optional" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Verpflegung</label>
+                        <input type="text" id="t-catering" placeholder="z.B. Vereinsheim" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
+                    <button type="button" id="t-delete-btn" onclick="deleteTournamentFromModal()" class="hidden px-3 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition">
+                        Turnier löschen
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeTournamentModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Abbrechen</button>
+                        <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm">Speichern</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Team Create/Edit -->
+    <div id="team-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div>
+                    <h2 id="team-modal-title" class="text-lg font-bold text-slate-900">Mannschaft bearbeiten</h2>
+                    <p id="team-modal-subtitle" class="text-xs text-slate-500 font-medium"></p>
+                </div>
+                <button onclick="closeTeamModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="team-form" onsubmit="saveTeam(event)" class="p-6 space-y-4">
+                <input type="hidden" id="tm-tournament-id">
+                <input type="hidden" id="tm-team-id">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Mannschaftsname *</label>
+                    <input type="text" id="tm-name" required placeholder="z.B. SV Musterstadt I" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Status *</label>
+                    <select id="tm-status" onchange="toggleTeamDateFields()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none font-medium">
+                        <option value="home">🔵 Heimteam / Verein (keine Gebühr)</option>
+                        <option value="paid">🟢 Startgebühr überwiesen</option>
+                        <option value="open">🔴 Zusage, Startgebühr offen</option>
+                        <option value="pending">🟣 Rückinfo ausstehend</option>
+                        <option value="cancelled">⚫ Absage (durchgestrichen)</option>
+                    </select>
+                </div>
+
+                <div id="tm-date-group">
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Zahlungsdatum / Eingangsdatum</label>
+                    <input type="text" id="tm-paydate" placeholder="z.B. 27.10.2026" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <p class="text-[11px] text-slate-400 mt-1">Wird unter dem Teamnamen angezeigt.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Notiz (optional)</label>
+                    <input type="text" id="tm-note" placeholder="z.B. Barzahlung oder 12.10.2026 Absage HKM" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Turnier zuordnen / verschieben</label>
+                    <select id="tm-move-tournament" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 flex items-center justify-between gap-2">
+                    <button type="button" id="tm-delete-btn" onclick="deleteTeamFromModal()" class="hidden px-3 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition">
+                        Entfernen
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeTeamModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Abbrechen</button>
+                        <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm">Speichern</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Confirm Dialog (no native confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 space-y-4">
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Bestätigen</h3>
+            <p id="confirm-message" class="text-sm text-slate-600"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Abbrechen</button>
+                <button id="confirm-action-btn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 text-white hover:bg-red-700 transition">Ja, ausführen</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Storage Key
+        const STORAGE_KEY = 'hallenturniere_2026_2027_v1';
+
+        // Default pre-filled data from uploaded overview (Stand 21.12.2026)
+        function getDefaultData() {
+            return { lastUpdated: formatTodayDE(), tournaments: [] };
+        }
+
+        // App State
+        let state = {
+            lastUpdated: '21.12.2026',
+            tournaments: []
+        };
+        let currentView = 'matrix';
+        let confirmCallback = null;
+
+        // Utilities
+        function uid(prefix = 'id') {
+            return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        function formatTodayDE() {
+            const d = new Date();
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            return `${day}.${month}.${year}`;
+        }
+
+        function formatDateDE(isoDate) {
+            if (!isoDate) return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}.${parts[1]}.${parts[0]}`;
+        }
+
+        function getWeekdayDE(isoDate) {
+            if (!isoDate) return '';
+            const days = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+            const d = new Date(isoDate + 'T12:00:00');
+            return isNaN(d.getTime()) ? '' : days[d.getDay()];
+        }
+
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(val || 0);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        // Toast notification
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            requestAnimationFrame(() => {
+                el.classList.remove('translate-y-2', 'opacity-0');
+            });
+            setTimeout(() => {
+                el.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        // Load & Save
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.tournaments)) {
+                        state = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error('Fehler beim Laden aus LocalStorage:', e);
+            }
+            state = getDefaultData();
+            saveData(false);
+        }
+
+        function saveData(updateTimestamp = true) {
+            if (updateTimestamp) {
+                state.lastUpdated = formatTodayDE();
+            }
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('Fehler beim Speichern im Browser.', 'error');
+            }
+            updateStandBadges();
+        }
+
+        function updateStandBadges() {
+            const txt = `Stand: ${state.lastUpdated}`;
+            const b1 = document.getElementById('stand-badge');
+            const b2 = document.getElementById('print-stand-date');
+            if (b1) b1.textContent = txt;
+            if (b2) b2.textContent = txt;
+        }
+
+        // View Switcher
+        function switchView(view) {
+            currentView = view;
+            const tabMatrix = document.getElementById('tab-matrix');
+            const tabCards = document.getElementById('tab-cards');
+            const viewMatrix = document.getElementById('view-matrix');
+            const viewCards = document.getElementById('view-cards');
+            const cardsToolbar = document.getElementById('cards-toolbar');
+
+            if (view === 'matrix') {
+                tabMatrix.className = 'px-4 py-1.5 rounded-md text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm';
+                tabCards.className = 'px-4 py-1.5 rounded-md text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                viewMatrix.classList.remove('hidden');
+                viewCards.classList.add('hidden');
+                cardsToolbar.classList.add('hidden');
+                cardsToolbar.classList.remove('flex');
+            } else {
+                tabCards.className = 'px-4 py-1.5 rounded-md text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm';
+                tabMatrix.className = 'px-4 py-1.5 rounded-md text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                viewMatrix.classList.add('hidden');
+                viewCards.classList.remove('hidden');
+                cardsToolbar.classList.remove('hidden');
+                cardsToolbar.classList.add('flex');
+            }
+            renderApp();
+        }
+
+        // Sort tournaments chronologically by date & start time
+        function getSortedTournaments() {
+            return [...state.tournaments].sort((a, b) => {
+                const dateCmp = (a.date || '').localeCompare(b.date || '');
+                if (dateCmp !== 0) return dateCmp;
+                return (a.startTime || '').localeCompare(b.startTime || '');
+            });
+        }
+
+        // Render Statistics Dashboard
+        function renderStats() {
+            let totalTournaments = state.tournaments.length;
+            let activeTeams = 0;
+            let totalCapacity = 0;
+            let paidAmount = 0;
+            let openAmount = 0;
+            let paidCount = 0;
+            let openCount = 0;
+            let pendingCount = 0;
+
+            state.tournaments.forEach(t => {
+                const fee = Number(t.fee) || 0;
+                totalCapacity += Number(t.maxTeams) || 8;
+                (t.teams || []).forEach(tm => {
+                    if (tm.status === 'cancelled') return;
+                    activeTeams++;
+                    if (tm.status === 'paid') {
+                        paidAmount += fee;
+                        paidCount++;
+                    } else if (tm.status === 'open') {
+                        openAmount += fee;
+                        openCount++;
+                    } else if (tm.status === 'pending') {
+                        pendingCount++;
+                    }
+                });
+            });
+
+            const container = document.getElementById('stats-dashboard');
+            container.innerHTML = `
+                <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Turniere gesamt</p>
+                        <p class="text-2xl font-extrabold text-slate-900">${totalTournaments}</p>
+                        <p class="text-xs text-slate-400">Gesamtkapazität: ${totalCapacity} Plätze</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Aktive Teams</p>
+                        <p class="text-2xl font-extrabold text-slate-900">${activeTeams}</p>
+                        <p class="text-xs text-slate-400">${pendingCount} mit ausstehender Rückinfo</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Zahlungseingang</p>
+                        <p class="text-2xl font-extrabold text-emerald-700">${formatCurrency(paidAmount)}</p>
+                        <p class="text-xs text-slate-400">${paidCount} bezahlte Mannschaften</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Offene Gebühren</p>
+                        <p class="text-2xl font-extrabold text-red-600">${formatCurrency(openAmount)}</p>
+                        <p class="text-xs text-slate-400">${openCount} offene Zusagen</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Helper for team status styling
+        function getTeamStyleClasses(status) {
+            switch (status) {
+                case 'home': return 'text-blue-600 bg-blue-50/70 hover:bg-blue-100/80 border-blue-200/70';
+                case 'paid': return 'text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100/80 border-emerald-200/70';
+                case 'open': return 'text-red-600 bg-red-50/70 hover:bg-red-100/80 border-red-200/70';
+                case 'pending': return 'text-purple-700 bg-purple-50/70 hover:bg-purple-100/80 border-purple-200/70';
+                case 'cancelled': return 'text-slate-400 bg-slate-50 hover:bg-slate-100 border-slate-200 line-through';
+                default: return 'text-slate-700 bg-white hover:bg-slate-50 border-slate-200';
+            }
+        }
+
+        // Render Matrix View
+        function renderMatrix() {
+            const table = document.getElementById('matrix-table');
+            const tournaments = getSortedTournaments();
+
+            if (tournaments.length === 0) {
+                table.innerHTML = `<tr><td class="p-12 text-slate-400">Noch keine Turniere. Lade deine Datei über „Import“ oder klicke auf „Neues Turnier“.</td></tr>`;
+                return;
+            }
+
+            // Determine max rows needed for teams
+            const maxTeamRows = Math.max(8, ...tournaments.map(t => (t.teams || []).length));
+
+            let html = `<thead><tr class="bg-slate-900 text-white">`;
+            html += `<th class="p-3 text-left font-bold text-xs uppercase tracking-wider border border-slate-700 sticky left-0 z-20 bg-slate-900 min-w-[140px]">Altersklasse</th>`;
+            tournaments.forEach(t => {
+                html += `<th onclick="openTournamentModal('${t.id}')" title="Klicken zum Bearbeiten der Stammdaten" class="p-3 font-extrabold text-sm border border-slate-700 min-w-[175px] cursor-pointer hover:bg-slate-800 transition">
+                    <div class="flex items-center justify-center gap-1.5">
+                        <span>${escapeHTML(t.name)}</span>
+                        <svg class="w-3.5 h-3.5 opacity-50 no-print" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                    </div>
+                </th>`;
+            });
+            html += `</tr></thead><tbody>`;
+
+            // Helper row builder
+            const addMetaRow = (label, getter, extraClass = '') => {
+                html += `<tr class="${extraClass}">`;
+                html += `<td class="p-2 text-left font-semibold text-xs text-slate-700 bg-slate-100 border border-slate-200 sticky left-0 z-10">${label}</td>`;
+                tournaments.forEach(t => {
+                    html += `<td onclick="openTournamentModal('${t.id}')" class="p-2 border border-slate-200 cursor-pointer hover:bg-slate-50 transition">${getter(t)}</td>`;
+                });
+                html += `</tr>`;
+            };
+
+            addMetaRow('Datum', t => `<div class="font-medium text-slate-600 text-xs">${getWeekdayDE(t.date)}</div><div class="font-bold text-slate-900">${formatDateDE(t.date)}</div>`);
+            addMetaRow('Beginn', t => `<span class="font-semibold">${escapeHTML(t.startTime)}</span>`);
+            addMetaRow('Ende', t => `<span class="font-semibold">${escapeHTML(t.endTime)}</span>`);
+            addMetaRow('ÜL', t => (t.coaches || '').split(',').map(c => c.trim()).filter(Boolean).map(c => `<div class="text-xs font-medium leading-tight py-0.5">${escapeHTML(c)}</div>`).join('') || '-');
+
+            // Teams section header
+            html += `<tr class="bg-slate-50/50">`;
+            html += `<td rowspan="${maxTeamRows + 1}" class="p-2 text-left font-bold text-xs text-slate-700 bg-slate-100 border border-slate-200 sticky left-0 z-10 align-top">
+                <div class="sticky top-24 space-y-1.5">
+                    <div class="text-slate-900 font-extrabold uppercase tracking-wide">Mannschaften</div>
+                    <div class="text-[11px] font-medium text-emerald-700">Grün: Überwiesen</div>
+                    <div class="text-[11px] font-medium text-red-600">Rot: Offen</div>
+                    <div class="text-[11px] font-medium text-purple-700">Lila: Rückinfo fehlt</div>
+                    <div class="text-[11px] font-medium text-blue-600">Blau: Heimteam</div>
+                </div>
+            </td>`;
+
+            for (let r = 0; r < maxTeamRows; r++) {
+                if (r > 0) html += `<tr>`;
+                tournaments.forEach(t => {
+                    const team = (t.teams || [])[r];
+                    if (team) {
+                        const cls = getTeamStyleClasses(team.status);
+                        html += `<td class="p-1 border border-slate-200 align-middle">
+                            <button onclick="openTeamModal('${t.id}', '${team.id}')" class="w-full px-1.5 py-1.5 rounded-md border text-xs transition text-center ${cls}">
+                                <div class="font-bold leading-tight">${escapeHTML(team.name)}</div>
+                                ${team.payDate ? `<div class="text-[10px] opacity-90 font-medium mt-0.5">${escapeHTML(team.payDate)}</div>` : ''}
+                                ${team.note ? `<div class="text-[10px] font-semibold mt-0.5 ${team.status === 'cancelled' ? 'text-red-500 no-underline' : 'opacity-90'}">${escapeHTML(team.note)}</div>` : ''}
+                            </button>
+                        </td>`;
+                    } else {
+                        html += `<td class="p-1 border border-slate-200 bg-slate-50/40">
+                            <button onclick="openTeamModal('${t.id}', null)" class="w-full py-2 text-[11px] text-slate-300 hover:text-blue-600 hover:bg-blue-50 rounded-md transition no-print" title="Mannschaft hinzufügen">+ Team</button>
+                        </td>`;
+                    }
+                });
+                html += `</tr>`;
+            }
+
+            // Quick add row inside teams section
+            html += `<tr class="no-print bg-slate-50/60">`;
+            tournaments.forEach(t => {
+                html += `<td class="p-1.5 border border-slate-200">
+                    <button onclick="openTeamModal('${t.id}', null)" class="w-full py-1 px-2 rounded-md border border-dashed border-slate-300 text-xs font-semibold text-slate-500 hover:text-blue-600 hover:border-blue-400 hover:bg-blue-50/60 transition">
+                        + Mannschaft
+                    </button>
+                </td>`;
+            });
+            html += `</tr>`;
+
+            // Bottom meta rows
+            addMetaRow('Spielmodus', t => `<span class="text-xs font-medium">${escapeHTML(t.mode || '-')}</span>`);
+            addMetaRow('Spielstärke', t => `<span class="text-xs font-semibold">${escapeHTML(t.strength || '-')}</span>`);
+            addMetaRow('Spielzeit', t => `<span class="text-xs font-semibold">${t.duration ? t.duration + ' Min.' : '-'}</span>`);
+            addMetaRow('Startgebühr', t => `<span class="text-xs font-bold">${formatCurrency(t.fee)}</span>`);
+            addMetaRow('Sponsor', t => `<span class="text-[11px] font-medium text-slate-700">${escapeHTML(t.sponsor || '')}</span>`);
+            addMetaRow('Verpflegung', t => `<span class="text-xs font-medium">${escapeHTML(t.catering || '')}</span>`);
+
+            html += `</tbody>`;
+            table.innerHTML = html;
+        }
+
+        // Render Cards View
+        function renderCards() {
+            const container = document.getElementById('view-cards');
+            const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const filter = document.getElementById('status-filter')?.value || 'all';
+
+            let tournaments = getSortedTournaments();
+
+            tournaments = tournaments.filter(t => {
+                const teams = t.teams || [];
+                const hasOpen = teams.some(tm => tm.status === 'open');
+                const hasPending = teams.some(tm => tm.status === 'pending');
+
+                if (filter === 'open_fees' && !hasOpen) return false;
+                if (filter === 'pending_teams' && !hasPending) return false;
+                if (filter === 'complete' && (hasOpen || hasPending)) return false;
+
+                if (!query) return true;
+                const haystack = [
+                    t.name, t.coaches, t.sponsor, t.mode, formatDateDE(t.date),
+                    ...teams.map(tm => tm.name)
+                ].join(' ').toLowerCase();
+                return haystack.includes(query);
+            });
+
+            if (tournaments.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-10 text-center text-slate-500">Keine Turniere gefunden, die den Filtern entsprechen.</div>`;
+                return;
+            }
+
+            container.innerHTML = tournaments.map(t => {
+                const teams = t.teams || [];
+                const activeTeams = teams.filter(tm => tm.status !== 'cancelled');
+                const paidTeams = activeTeams.filter(tm => tm.status === 'paid');
+                const billableTeams = activeTeams.filter(tm => tm.status === 'paid' || tm.status === 'open');
+                const maxTeams = Number(t.maxTeams) || 8;
+                const fillPct = Math.min(100, Math.round((activeTeams.length / maxTeams) * 100));
+                const feePct = billableTeams.length > 0 ? Math.round((paidTeams.length / billableTeams.length) * 100) : 100;
+                const paidSum = paidTeams.length * (Number(t.fee) || 0);
+                const totalBillableSum = billableTeams.length * (Number(t.fee) || 0);
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden hover:shadow-md transition">
+                        <!-- Card Header -->
+                        <div class="p-4 border-b border-slate-100 bg-slate-50/70 flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-lg font-extrabold text-slate-900">${escapeHTML(t.name)}</h3>
+                                    ${t.sponsor ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">${escapeHTML(t.sponsor)}</span>` : ''}
+                                </div>
+                                <p class="text-xs font-medium text-slate-600 mt-0.5">
+                                    ${getWeekdayDE(t.date)}, <strong>${formatDateDE(t.date)}</strong> • ${escapeHTML(t.startTime)}–${escapeHTML(t.endTime)} Uhr
+                                </p>
+                                ${t.coaches ? `<p class="text-xs text-slate-500 mt-0.5">ÜL: ${escapeHTML(t.coaches)}</p>` : ''}
+                            </div>
+                            <button onclick="openTournamentModal('${t.id}')" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition" title="Turnier bearbeiten">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                            </button>
+                        </div>
+
+                        <!-- Progress Bars -->
+                        <div class="px-4 py-3 bg-white border-b border-slate-100 grid grid-cols-2 gap-4">
+                            <div>
+                                <div class="flex justify-between text-[11px] font-semibold mb-1">
+                                    <span class="text-slate-500">Belegung</span>
+                                    <span class="text-slate-800">${activeTeams.length} / ${maxTeams}</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-blue-600 rounded-full transition-all" style="width:${fillPct}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] font-semibold mb-1">
+                                    <span class="text-slate-500">Gebühren</span>
+                                    <span class="text-emerald-700">${formatCurrency(paidSum)} / ${formatCurrency(totalBillableSum)}</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emerald-500 rounded-full transition-all" style="width:${feePct}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Teams List -->
+                        <div class="p-4 flex-1 space-y-1.5">
+                            ${teams.map(tm => {
+                                const cls = getTeamStyleClasses(tm.status);
+                                return `
+                                    <button onclick="openTeamModal('${t.id}', '${tm.id}')" class="w-full px-3 py-2 rounded-lg border text-left flex items-center justify-between gap-2 transition ${cls}">
+                                        <span class="text-xs font-bold truncate">${escapeHTML(tm.name)}</span>
+                                        <span class="text-[11px] font-medium shrink-0">
+                                            ${tm.payDate ? escapeHTML(tm.payDate) : (tm.note ? escapeHTML(tm.note) : '')}
+                                        </span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span class="truncate mr-2">${escapeHTML(t.mode || '')} • ${escapeHTML(t.strength || '')} • ${t.duration || '-'} Min.</span>
+                            <button onclick="openTeamModal('${t.id}', null)" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-blue-50 hover:text-blue-600 hover:border-blue-300 transition">
+                                + Team
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderApp() {
+            updateStandBadges();
+            renderStats();
+            if (currentView === 'matrix') {
+                renderMatrix();
+            } else {
+                renderCards();
+            }
+        }
+
+        // Tournament Modal Logic
+        function updateWeekdayPreview() {
+            const val = document.getElementById('t-date').value;
+            document.getElementById('t-weekday-preview').textContent = val ? `(${getWeekdayDE(val)})` : '';
+        }
+
+        function openTournamentModal(tournamentId = null) {
+            const modal = document.getElementById('tournament-modal');
+            const title = document.getElementById('tournament-modal-title');
+            const deleteBtn = document.getElementById('t-delete-btn');
+
+            if (tournamentId) {
+                const t = state.tournaments.find(x => x.id === tournamentId);
+                if (!t) return;
+                title.textContent = `Turnier bearbeiten: ${t.name}`;
+                document.getElementById('t-id').value = t.id;
+                document.getElementById('t-name').value = t.name;
+                document.getElementById('t-date').value = t.date;
+                document.getElementById('t-start').value = t.startTime;
+                document.getElementById('t-end').value = t.endTime;
+                document.getElementById('t-coaches').value = t.coaches || '';
+                document.getElementById('t-mode').value = t.mode || '';
+                document.getElementById('t-strength').value = t.strength || '';
+                document.getElementById('t-duration').value = t.duration || 10;
+                document.getElementById('t-fee').value = t.fee ?? 40;
+                document.getElementById('t-max-teams').value = t.maxTeams || 8;
+                document.getElementById('t-sponsor').value = t.sponsor || '';
+                document.getElementById('t-catering').value = t.catering || '';
+                deleteBtn.classList.remove('hidden');
+            } else {
+                title.textContent = 'Neues Turnier anlegen';
+                document.getElementById('tournament-form').reset();
+                document.getElementById('t-id').value = '';
+                document.getElementById('t-strength').value = '1:4';
+                document.getElementById('t-duration').value = 10;
+                document.getElementById('t-fee').value = 40;
+                document.getElementById('t-max-teams').value = 8;
+                document.getElementById('t-catering').value = '';
+                deleteBtn.classList.add('hidden');
+            }
+            updateWeekdayPreview();
+            modal.classList.remove('hidden');
+        }
+
+        function closeTournamentModal() {
+            document.getElementById('tournament-modal').classList.add('hidden');
+        }
+
+        function saveTournament(e) {
+            e.preventDefault();
+            const id = document.getElementById('t-id').value;
+            const payload = {
+                name: document.getElementById('t-name').value.trim(),
+                date: document.getElementById('t-date').value,
+                startTime: document.getElementById('t-start').value,
+                endTime: document.getElementById('t-end').value,
+                coaches: document.getElementById('t-coaches').value.trim(),
+                mode: document.getElementById('t-mode').value.trim(),
+                strength: document.getElementById('t-strength').value.trim(),
+                duration: Number(document.getElementById('t-duration').value) || 0,
+                fee: Number(document.getElementById('t-fee').value) || 0,
+                maxTeams: Number(document.getElementById('t-max-teams').value) || 8,
+                sponsor: document.getElementById('t-sponsor').value.trim(),
+                catering: document.getElementById('t-catering').value.trim()
+            };
+
+            if (id) {
+                const idx = state.tournaments.findIndex(x => x.id === id);
+                if (idx !== -1) {
+                    state.tournaments[idx] = { ...state.tournaments[idx], ...payload };
+                    showToast('Turnier aktualisiert.');
+                }
+            } else {
+                state.tournaments.push({ id: uid('t'), ...payload, teams: [] });
+                showToast('Neues Turnier angelegt.');
+            }
+            saveData(true);
+            closeTournamentModal();
+            renderApp();
+        }
+
+        function deleteTournamentFromModal() {
+            const id = document.getElementById('t-id').value;
+            const t = state.tournaments.find(x => x.id === id);
+            if (!t) return;
+            openConfirmModal(
+                'Turnier löschen?',
+                `Möchtest du das Turnier „${t.name}“ inklusive aller zugeordneten Mannschaften wirklich löschen?`,
+                () => {
+                    state.tournaments = state.tournaments.filter(x => x.id !== id);
+                    saveData(true);
+                    closeTournamentModal();
+                    renderApp();
+                    showToast('Turnier gelöscht.', 'info');
+                }
+            );
+        }
+
+        // Team Modal Logic
+        function toggleTeamDateFields() {
+            const status = document.getElementById('tm-status').value;
+            const group = document.getElementById('tm-date-group');
+            if (status === 'paid') {
+                group.classList.remove('opacity-50');
+                if (!document.getElementById('tm-paydate').value) {
+                    document.getElementById('tm-paydate').value = formatTodayDE();
+                }
+            } else {
+                group.classList.add('opacity-50');
+            }
+        }
+
+        function openTeamModal(tournamentId, teamId = null) {
+            const t = state.tournaments.find(x => x.id === tournamentId);
+            if (!t) return;
+
+            const modal = document.getElementById('team-modal');
+            const title = document.getElementById('team-modal-title');
+            const subtitle = document.getElementById('team-modal-subtitle');
+            const deleteBtn = document.getElementById('tm-delete-btn');
+            const moveSelect = document.getElementById('tm-move-tournament');
+
+            // Populate move dropdown
+            moveSelect.innerHTML = getSortedTournaments().map(tr =>
+                `<option value="${tr.id}" ${tr.id === tournamentId ? 'selected' : ''}>${escapeHTML(tr.name)} (${formatDateDE(tr.date)})</option>`
+            ).join('');
+
+            document.getElementById('tm-tournament-id').value = tournamentId;
+            subtitle.textContent = `${t.name} • ${formatDateDE(t.date)}`;
+
+            if (teamId) {
+                const tm = (t.teams || []).find(x => x.id === teamId);
+                if (!tm) return;
+                title.textContent = 'Mannschaft bearbeiten';
+                document.getElementById('tm-team-id').value = tm.id;
+                document.getElementById('tm-name').value = tm.name;
+                document.getElementById('tm-status').value = tm.status;
+                document.getElementById('tm-paydate').value = tm.payDate || '';
+                document.getElementById('tm-note').value = tm.note || '';
+                deleteBtn.classList.remove('hidden');
+            } else {
+                title.textContent = 'Mannschaft hinzufügen';
+                document.getElementById('tm-team-id').value = '';
+                document.getElementById('tm-name').value = '';
+                document.getElementById('tm-status').value = 'open';
+                document.getElementById('tm-paydate').value = '';
+                document.getElementById('tm-note').value = '';
+                deleteBtn.classList.add('hidden');
+            }
+            toggleTeamDateFields();
+            modal.classList.remove('hidden');
+            setTimeout(() => document.getElementById('tm-name').focus(), 50);
+        }
+
+        function closeTeamModal() {
+            document.getElementById('team-modal').classList.add('hidden');
+        }
+
+        function saveTeam(e) {
+            e.preventDefault();
+            const sourceTId = document.getElementById('tm-tournament-id').value;
+            const targetTId = document.getElementById('tm-move-tournament').value;
+            const teamId = document.getElementById('tm-team-id').value;
+
+            const teamObj = {
+                id: teamId || uid('tm'),
+                name: document.getElementById('tm-name').value.trim(),
+                status: document.getElementById('tm-status').value,
+                payDate: document.getElementById('tm-paydate').value.trim(),
+                note: document.getElementById('tm-note').value.trim()
+            };
+
+            const sourceT = state.tournaments.find(x => x.id === sourceTId);
+            const targetT = state.tournaments.find(x => x.id === targetTId);
+            if (!sourceT || !targetT) return;
+
+            if (teamId) {
+                if (sourceTId === targetTId) {
+                    const idx = sourceT.teams.findIndex(x => x.id === teamId);
+                    if (idx !== -1) sourceT.teams[idx] = teamObj;
+                } else {
+                    sourceT.teams = sourceT.teams.filter(x => x.id !== teamId);
+                    targetT.teams.push(teamObj);
+                }
+                showToast('Mannschaft gespeichert.');
+            } else {
+                targetT.teams.push(teamObj);
+                showToast('Mannschaft hinzugefügt.');
+            }
+
+            saveData(true);
+            closeTeamModal();
+            renderApp();
+        }
+
+        function deleteTeamFromModal() {
+            const tId = document.getElementById('tm-tournament-id').value;
+            const tmId = document.getElementById('tm-team-id').value;
+            const t = state.tournaments.find(x => x.id === tId);
+            if (!t) return;
+            const tm = t.teams.find(x => x.id === tmId);
+            if (!tm) return;
+
+            openConfirmModal(
+                'Mannschaft entfernen?',
+                `„${tm.name}“ wirklich aus ${t.name} entfernen?`,
+                () => {
+                    t.teams = t.teams.filter(x => x.id !== tmId);
+                    saveData(true);
+                    closeTeamModal();
+                    renderApp();
+                    showToast('Mannschaft entfernt.', 'info');
+                }
+            );
+        }
+
+        // Confirm Modal Helpers
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            confirmCallback = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        document.getElementById('confirm-action-btn').addEventListener('click', () => {
+            if (typeof confirmCallback === 'function') confirmCallback();
+            closeConfirmModal();
+        });
+
+        // Export / Import / Print
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hallenturniere-2026-2027-backup-${state.lastUpdated.replace(/\./g, '-')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON-Backup heruntergeladen.');
+        }
+
+        // IDs aus fremden Dateien auf harmlose Zeichen beschränken
+        function cleanData(d) {
+            const id = v => String(v || uid()).replace(/[^\w-]/g, '');
+            d.lastUpdated = String(d.lastUpdated || formatTodayDE());
+            d.tournaments.forEach(t => {
+                t.id = id(t.id);
+                t.duration = Number(t.duration) || 0;
+                t.teams = Array.isArray(t.teams) ? t.teams : [];
+                t.teams.forEach(tm => tm.id = id(tm.id));
+            });
+            return d;
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.tournaments)) {
+                        throw new Error('Ungültiges Format');
+                    }
+                    if (state.tournaments.length && !confirm('Vorhandene Daten in diesem Browser ersetzen?')) return;
+                    state = cleanData(parsed);
+                    saveData(false);
+                    renderApp();
+                    showToast('Daten erfolgreich importiert!');
+                } catch (err) {
+                    showToast('Fehler: Ungültige JSON-Datei.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function exportCSV() {
+            const statusLabels = {
+                home: 'Heimteam',
+                paid: 'Bezahlt',
+                open: 'Offen',
+                pending: 'Rückinfo ausstehend',
+                cancelled: 'Absage'
+            };
+            const rows = [['Altersklasse', 'Datum', 'Wochentag', 'Beginn', 'Ende', 'ÜL', 'Mannschaft', 'Status', 'Zahlungsdatum', 'Notiz', 'Startgebühr', 'Sponsor']];
+            getSortedTournaments().forEach(t => {
+                (t.teams || []).forEach(tm => {
+                    rows.push([
+                        t.name, formatDateDE(t.date), getWeekdayDE(t.date), t.startTime, t.endTime,
+                        t.coaches || '', tm.name, statusLabels[tm.status] || tm.status,
+                        tm.payDate || '', tm.note || '', t.fee, t.sponsor || ''
+                    ]);
+                });
+            });
+            const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`).join(';')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hallenturniere-2026-2027.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV für Excel heruntergeladen.');
+        }
+
+        function printOverview() {
+            if (currentView !== 'matrix') {
+                switchView('matrix');
+            }
+            setTimeout(() => window.print(), 150);
+        }
+
+        // Init
+        window.onload = function() {
+            loadData();
+            renderApp();
+        };
+    </script>
 </body>
 </html>
