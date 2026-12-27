@@ -1,254 +1,160 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Planung Hallenturniere 2026/2027</title>
-  <style>
-    :root {
-      --primary: #0f4c81;
-      --primary-light: #e8f1f8;
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --border: #d0d7de;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --paid: #0f766e;
-      --paid-bg: #e6f6f4;
-      --open: #b91c1c;
-      --open-bg: #feecec;
-      --pending: #6d28d9;
-      --pending-bg: #f3e8ff;
-      --host: #0369a1;
-      --host-bg: #e0f2fe;
-      --cancel: #4b5563;
-      --cancel-bg: #f3f4f6;
-    }
+<meta charset="UTF-8">
+<title>Quittungen Startgebühr – 4er Druck (A4 Querformat)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f3f4f6; color: #111; }
+  .toolbar { background: #1e3a8a; color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .field input, .field textarea { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; }
+  .btn { background: #22c55e; color: #fff; border: none; padding: 9px 16px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px; }
+  .btn:hover { background: #16a34a; }
+  .btn-print { background: #fff; color: #1e3a8a; }
+  .btn-print:hover { background: #e2e8f0; }
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.4;
-    }
+  .pages { padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .page {
+    width: 297mm; height: 210mm; background: #fff;
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    border: 1px solid #94a3b8; page-break-after: always;
+  }
+  .receipt {
+    padding: 9mm 10mm; display: flex; flex-direction: column; justify-content: space-between;
+    border-right: 1px dashed #64748b; border-bottom: 1px dashed #64748b; position: relative;
+  }
+  .receipt:nth-child(2n) { border-right: none; }
+  .receipt:nth-child(n+3) { border-bottom: none; }
 
-    /* Header & Toolbar */
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 14px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-    }
-    header h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-    header .subtitle {
-      font-size: 0.8rem;
-      opacity: 0.85;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      padding: 12px 20px;
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-    }
-    button, .btn {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      transition: all 0.15s ease;
-    }
-    button:hover { background: #f3f4f6; }
-    button.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    button.primary:hover { background: #0c3d69; }
-    button.success {
-      background: var(--paid);
-      color: #fff;
-      border-color: var(--paid);
-    }
-    button.danger {
-      color: var(--open);
-      border-color: #f3b4b4;
-    }
-    button.danger:hover { background: var(--open-bg); }
-    button.active {
-      background: var(--primary-light);
-      color: var(--primary);
-      border-color: var(--primary);
-      font-weight: 600;
-    }
-    button.sm {
-      padding: 4px 8px;
-      font-size: 0.78rem;
-    }
+  .r-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .r-title { color: #0066cc; font-size: 24px; font-weight: bold; }
+  .r-amount-box { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #0066cc; }
+  .r-num { background: #e8f0fe; border-bottom: 1px solid #93c5fd; padding: 4px 10px; font-size: 16px; font-weight: bold; color: #000; min-width: 58px; text-align: right; }
+  .r-num.cent { min-width: 34px; text-align: center; }
 
-    input, select, textarea {
-      font-family: inherit;
-      font-size: 0.88rem;
-      padding: 6px 9px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #fff;
-      color: var(--text);
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid rgba(15,76,129,0.2);
-      border-color: var(--primary);
-    }
+  .r-sub-tax { display: flex; justify-content: flex-end; gap: 22px; font-size: 10px; color: #0066cc; border-bottom: 1px solid #bfdbfe; padding-bottom: 4px; margin-bottom: 6px; }
+  .r-words-row { background: #e8f0fe; padding: 5px 8px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #93c5fd; }
+  .r-words { font-weight: bold; font-size: 13px; color: #000; }
+  .r-label { font-size: 9.5px; color: #0066cc; margin-top: 2px; }
+  .r-line { border-bottom: 1px solid #93c5fd; padding: 7px 2px 3px; font-size: 13px; color: #000; min-height: 28px; }
+  .r-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
+  .r-sign { border-top: 1px solid #93c5fd; padding-top: 3px; font-size: 10px; color: #0066cc; }
 
-    .container {
-      padding: 16px 20px 40px;
-      max-width: 100%;
-    }
+  @page { size: A4 landscape; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .pages { padding: 0; gap: 0; }
+    .page { border: none; margin: 0; }
+  }
+</style>
+</head>
+<body>
 
-    /* Legend */
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.78rem;
-      margin-left: auto;
-    }
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
+<div class="toolbar">
+  <div class="field">
+    <label>Betrag (€)</label>
+    <input id="betrag" type="text" value="40,00" style="width:80px">
+  </div>
+  <div class="field">
+    <label>Betrag in Worten</label>
+    <input id="worte" type="text" value="- vierzig -" style="width:120px">
+  </div>
+  <div class="field">
+    <label>Verwendungszweck</label>
+    <input id="zweck" type="text" value="Startgebühr Dietmar-Gölzer-Fan-Turnier des FSV Ronneburg" style="width:310px">
+  </div>
+  <div class="field">
+    <label>Empfänger</label>
+    <input id="empfaenger" type="text" value="FSV Ronneburg e.V." style="width:160px">
+  </div>
+  <div class="field">
+    <label>Ort, Datum</label>
+    <input id="ortDatum" type="text" value="Ronneburg, 02.01.2027" style="width:160px">
+  </div>
+  <div class="field" style="flex:1; min-width:260px;">
+    <label>Mannschaften (eine pro Zeile)</label>
+    <textarea id="teams" rows="3">Clan der Haldenländer 2.0 (Zahlungseingang am 01.12.2026)
+No Mercy (Zahlungseingang am 10.12.2026)
+Team 112 (Zahlungseingang am 14.12.2026)
+De Holzgeschnitzten (Zahlungseingang am 15.12.2026)
+Elster-Borussen (Zahlungseingang am 15.12.2026)
+Makkabuden (Zahlungseingang am 22.12.2026)
+SR KFA Ostthüringen</textarea>
+  </div>
+  <button class="btn" onclick="render()">Aktualisieren</button>
+  <button class="btn btn-print" onclick="window.print()">Drucken (A4 Quer)</button>
+</div>
 
-    /* Matrix View */
-    .matrix-wrap {
-      overflow-x: auto;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    table.matrix {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 980px;
-      font-size: 0.82rem;
-    }
-    table.matrix th, table.matrix td {
-      border: 1px solid #cbd5e1;
-      padding: 6px 8px;
-      text-align: center;
-      vertical-align: middle;
-    }
-    table.matrix th.label-col, table.matrix td.label-col {
-      background: #f8fafc;
-      font-weight: 700;
-      width: 135px;
-      position: sticky;
-      left: 0;
-      z-index: 2;
-    }
-    table.matrix th.t-head {
-      background: #eef4fa;
-      color: var(--primary);
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-    table.matrix th.t-head:hover { background: #dce9f5; }
-    .team-cell {
-      cursor: pointer;
-      min-height: 36px;
-      transition: background 0.12s;
-    }
-    .team-cell:hover { filter: brightness(0.96); }
-    .team-cell .t-name { font-weight: 600; }
-    .team-cell .t-sub { font-size: 0.72rem; margin-top: 2px; opacity: 0.9; }
+<div class="pages" id="pages"></div>
 
-    .status-host { color: var(--host); background: var(--host-bg); }
-    .status-paid { color: var(--paid); background: var(--paid-bg); }
-    .status-open { color: var(--open); background: var(--open-bg); }
-    .status-pending { color: var(--pending); background: var(--pending-bg); }
-    .status-cancel { color: var(--cancel); background: var(--cancel-bg); text-decoration: line-through; }
-    .status-empty { color: #9ca3af; background: #fcfcfd; }
+<script>
+function esc(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
-    /* Cards View */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 16px;
+function render() {
+  const rawBetrag = document.getElementById('betrag').value.trim().replace('.', ',');
+  const [euro = '0', cent = '00'] = rawBetrag.split(',');
+  const worte = document.getElementById('worte').value.trim();
+  const zweck = document.getElementById('zweck').value.trim();
+  const empfaenger = document.getElementById('empfaenger').value.trim();
+  const ortDatum = document.getElementById('ortDatum').value.trim();
+  const teams = document.getElementById('teams').value.split('\n').map(t => t.trim()).filter(Boolean);
+
+  const container = document.getElementById('pages');
+  container.innerHTML = '';
+
+  for (let i = 0; i < teams.length; i += 4) {
+    const page = document.createElement('div');
+    page.className = 'page';
+    const chunk = teams.slice(i, i + 4);
+
+    for (let j = 0; j < 4; j++) {
+      const box = document.createElement('div');
+      box.className = 'receipt';
+      if (chunk[j]) {
+        box.innerHTML = `
+          <div>
+            <div class="r-top">
+              <div class="r-title">Quittung</div>
+              <div class="r-amount-box">
+                <span>Euro</span><span class="r-num">${esc(euro)}</span>
+                <span>Cent</span><span class="r-num cent">${esc(cent.padEnd(2, '0'))}</span>
+              </div>
+            </div>
+            <div class="r-sub-tax">
+              <span>inkl.</span><span>% MwSt</span><span>MwSt.-Betrag:</span><span>Euro</span>
+            </div>
+            <div class="r-words-row">
+              <span class="r-words">${esc(worte)}</span>
+              <span class="r-label" style="margin:0;text-align:right">Cent<br>wie oben</span>
+            </div>
+            <div class="r-label">Euro in Worten</div>
+            <div class="r-line">${esc(chunk[j])}</div>
+            <div class="r-label">Zahlung von</div>
+            <div class="r-line">${esc(zweck)}</div>
+            <div class="r-label">Verwendungszweck</div>
+            <div class="r-line">${esc(empfaenger)}</div>
+            <div class="r-label">dankend erhalten.</div>
+          </div>
+          <div class="r-bottom">
+            <div>
+              <div style="font-size:12px;margin-bottom:3px">${esc(ortDatum)}</div>
+              <div class="r-sign">Ort, Datum</div>
+            </div>
+            <div style="display:flex;flex-direction:column;justify-content:flex-end">
+              <div class="r-sign">Unterschrift Empfänger</div>
+            </div>
+          </div>`;
+      }
+      page.appendChild(box);
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    .card-header {
-      background: #f8fafc;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--primary); margin: 0; }
-    .card-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-    .card-body { padding: 12px 14px; flex: 1; }
-    .progress-wrap { margin-bottom: 10px; font-size: 0.78rem; }
-    .progress-bar {
-      height: 7px;
-      background: #e5e7eb;
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-    .progress-fill { height: 100%; background: var(--paid); }
-    .team-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .team-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 9px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .team-row:hover { border-color: rgba(0,0,0,0.15); }
-    .card-footer {
-      padding: 10px 14px;
-      border-top: 1px solid var(--border);
-      background: #fafafa;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: space-between;
+    container.appendChild(page);
+  }
+}
+render();
+</script>
+</body>
+</html>
